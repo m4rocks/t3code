@@ -76,48 +76,4 @@ const hub: FleetEnvironmentInput = {
 };
 
 describe("EnvironmentsMap", () => {
-  it("adds a machine known only through a link as that machine, at its address", async () => {
-    const vm = EnvironmentId.make("vm-1");
-    const graph = buildFleetGraph({
-      clientLabel: "This browser",
-      environments: [
-        {
-          ...hub,
-          outgoing: {
-            state: "loaded",
-            links: [{ ...hubLinks[0]!, urls: ["https://vm.example.ts.net"] }],
-          },
-        },
-      ],
-      connectMachines: [],
-      now: linkedAt,
-    });
-    const onAddEnvironment = vi.fn();
-    await using _screen = await render(
-      <FleetDetails
-        graph={graph}
-        stacks={fleetStacks(graph, new Set())}
-        environments={[]}
-        connectProblem={null}
-        selection={{ kind: "node", id: fleetEnvironmentNodeId(vm) }}
-        found={null}
-        onSelect={() => {}}
-        onLinkFrom={() => {}}
-        onLinkBack={() => {}}
-        onToggleStack={() => {}}
-        renderSavedEnvironment={() => null}
-        renderConnectMachine={() => null}
-        onAddEnvironment={onAddEnvironment}
-      />,
-    );
-
-    await page.getByRole("button", { name: "Add environment" }).click();
-
-    // The pairing code goes only to an address that still answers as this machine.
-    expect(onAddEnvironment).toHaveBeenCalledWith({
-      environmentId: vm,
-      label: "vm-1",
-      host: "https://vm.example.ts.net",
-    });
-  });
 });

@@ -181,7 +181,6 @@ function linking(environment: FleetEnvironmentInput): FleetLinking {
 export function buildFleetGraph(input: {
   readonly clientLabel: string;
   readonly environments: ReadonlyArray<FleetEnvironmentInput>;
-  readonly connectMachines?: ReadonlyArray<FleetConnectMachineInput>;
   readonly now: DateTime.Utc;
 }): FleetGraph {
   const nodes = new Map<string, FleetNode>([
@@ -227,27 +226,6 @@ export function buildFleetGraph(input: {
         state: routeState(environment, route.id),
       });
     }
-  }
-  for (const machine of input.connectMachines ?? []) {
-    const id = fleetEnvironmentNodeId(machine.environmentId);
-    if (nodes.has(id)) continue;
-    nodes.set(id, {
-      id,
-      kind: "connect",
-      environmentId: machine.environmentId,
-      label: machine.label,
-      machine: machine.machine,
-      availability: machine.availability,
-    });
-    edges.set(`route:${id}:offer`, {
-      id: `route:${id}:offer`,
-      kind: "route",
-      from: FLEET_CLIENT_NODE_ID,
-      to: id,
-      routeId: "offer",
-      routeKind: "relay",
-      state: "offered",
-    });
   }
   for (const environment of environments) {
     if (environment.outgoing.state !== "loaded") continue;

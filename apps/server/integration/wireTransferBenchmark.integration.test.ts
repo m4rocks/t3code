@@ -70,7 +70,6 @@ import {
 import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import { KEYBINDINGS_DEFAULTS_DIGEST } from "@t3tools/shared/keybindings";
 import * as PtyAdapter from "@t3tools/shared/PtyAdapter";
-import * as RelayClient from "@t3tools/shared/relayClient";
 import { SpawnExecutableResolution } from "@t3tools/shared/shell";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
@@ -195,7 +194,6 @@ import * as SourceControlDiscovery from "../src/sourceControl/SourceControlDisco
 import * as SourceControlRepositoryService from "../src/sourceControl/SourceControlRepositoryService.ts";
 import * as SourceControlSignIn from "../src/sourceControl/SourceControlSignIn.ts";
 import * as StorageCleanup from "../src/storageCleanup.ts";
-import * as AnalyticsService from "../src/telemetry/AnalyticsService.ts";
 import * as TerminalManager from "../src/terminal/Manager.ts";
 import * as TextGenerators from "../src/textGeneration/TextGenerators.ts";
 import * as TriageService from "../src/triage/TriageService.ts";
@@ -1321,10 +1319,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(AcpRegistrySessions.AcpRegistrySessions)({}),
         Layer.mock(AgentSessionImporter.AgentSessionImporter)({}),
         Layer.mock(AgentSessionScanner.AgentSessionScanner)({}),
-        Layer.mock(AnalyticsService.AnalyticsService)({
-          record: () => Effect.succeed(false),
-          recordOwners: () => Effect.void,
-        }),
         Layer.mock(AntigravityInstallation.AntigravityInstallation)({
           managedDirectory: "/unused",
           supported: true,
@@ -1371,8 +1365,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(ThreadIssueService.ThreadIssueService)({}),
         Layer.mock(IssueTrackerConnections.IssueTrackerConnections)({}),
         Layer.mock(PullRequestSyncReactor.PullRequestSyncReactor)({}),
-        Layer.mock(RelayClient.RelayClient)({}),
-        Layer.mock(RepositoryIdentityResolver.RepositoryIdentityResolver)({}),
+                Layer.mock(RepositoryIdentityResolver.RepositoryIdentityResolver)({}),
         Layer.mock(ReviewService.ReviewService)({
           getDiffPreview: () => Effect.succeed(reviewDiffFixture),
         }),
@@ -2845,8 +2838,8 @@ it.live("enforces bidirectional RX+TX wire transfer benchmarks across real serve
 
     const fs = yield* FileSystem.FileSystem;
     const outputPaths = yield* Config.all({
-      report: Config.String("T3CODE_WIRE_BENCHMARK_REPORT_PATH").pipe(Config.withDefault("")),
-      result: Config.String("T3CODE_WIRE_BENCHMARK_RESULT_PATH").pipe(Config.withDefault("")),
+      report: Config.String("M4CODE_WIRE_BENCHMARK_REPORT_PATH").pipe(Config.withDefault("")),
+      result: Config.String("M4CODE_WIRE_BENCHMARK_RESULT_PATH").pipe(Config.withDefault("")),
     });
     if (outputPaths.report !== "") {
       yield* fs.writeFileString(outputPaths.report, markdown);

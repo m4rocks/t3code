@@ -30,10 +30,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 uninstall com
   it.effect.each([
     {
       label: "names another home's service it leaves installed",
-      installedBaseDir: "/home/me/.t3",
+      installedBaseDir: "/home/me/.m4",
       otherFromRead: 1,
       removed: [],
-      output: "--base-dir '/home/me/.t3'",
+      output: "--base-dir '/home/me/.m4'",
     },
   ])("$label", (input) =>
     Effect.gen(function* () {
@@ -52,9 +52,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 uninstall com
               ...(input.installedBaseDir === undefined
                 ? {}
                 : { installedBaseDir: input.installedBaseDir }),
-              ...(++reads >= input.otherFromRead ? { otherBaseDir: "/home/me/.t3" } : {}),
+              ...(++reads >= input.otherFromRead ? { otherBaseDir: "/home/me/.m4" } : {}),
               unitPath: "/home/me/.config/systemd/user/t3code.service",
-              logPath: "/home/me/.t3/userdata/logs/boot-service.log",
+              logPath: "/home/me/.m4/userdata/logs/boot-service.log",
             })),
             withStopped: (operation) => operation,
             restart: Effect.die("unexpected restart"),
@@ -199,7 +199,7 @@ it.layer(NodeServices.layer)("t3 uninstall launcher", (it) => {
       const cmd = path.join(root, "bin/t3.cmd");
       const edited = path.join(root, "bin/edited.cmd");
       yield* fs.writeFileString(cmd, `@echo off\r\n"${exe}" %*`);
-      yield* fs.writeFileString(edited, `@echo off\r\nset "T3CODE_HOME=D:\\other"\r\n"${exe}" %*`);
+      yield* fs.writeFileString(edited, `@echo off\r\nset "M4CODE_HOME=D:\\other"\r\n"${exe}" %*`);
       yield* fs.writeFileString(path.join(root, "runtime/launchers"), `${cmd}\r\n${edited}\r\n`);
       assert.deepStrictEqual(
         yield* findRecordedLaunchers(versionsDir).pipe(

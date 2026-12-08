@@ -1,7 +1,6 @@
 import {
   BearerConnectionTarget,
   PrimaryConnectionTarget,
-  RelayConnectionTarget,
   type EnvironmentConnectionPhase,
 } from "@t3tools/client-runtime/connection";
 import { EnvironmentId, type KeybindingRule, type ServerConfig } from "@t3tools/contracts";
@@ -24,7 +23,6 @@ import {
   createProviderLastCheckedAtAtom,
   createShortcutKeybindingsAtom,
   latestProviderCheckedAt,
-  primaryRelayTracingAllowedAtom,
   providerManualRefreshStampAtom,
   serverEnvironment,
 } from "./server";
@@ -276,39 +274,6 @@ describe("createShortcutKeybindingsAtom", () => {
   });
 });
 
-it("clears relay tracing permission when the primary session ends", () => {
-  const allowed = config([], true);
-  const sessionConfig = Atom.make<ServerConfig | null>(allowed);
-  using _session = vi
-    .spyOn(environmentSession, "initialConfigValueAtom")
-    .mockReturnValue(sessionConfig);
-  // The previous session's config stream can retain its last live value across disconnect.
-  const lastProjection = serverEnvironment.configProjection({ environmentId: PRIMARY, input: {} });
-  const registry = AtomRegistry.make({
-    initialValues: [
-      [primaryEnvironmentIdAtom, PRIMARY],
-      [
-        lastProjection,
-        AsyncResult.success({
-          config: allowed,
-          latestEvent: { type: "snapshot", config: allowed },
-          source: "live",
-        }),
-      ],
-    ],
-  });
-  registries.push(registry);
-  const answers: Array<boolean | null> = [];
-  registry.subscribe(primaryRelayTracingAllowedAtom, (answer) => answers.push(answer), {
-    immediate: true,
-  });
-
-  registry.set(sessionConfig, null);
-  registry.set(sessionConfig, config([], false));
-
-  expect(answers).toEqual([true, null, false]);
-});
-
 describe("web server config subscription options", () => {
   it("enables on-demand provider catalogs, digests, and status deltas for web and desktop", () => {
     expect(WEB_SERVER_CONFIG_SUBSCRIPTION_OPTIONS).toMatchObject({
@@ -319,39 +284,6 @@ describe("web server config subscription options", () => {
       providerCatalogDigests: true,
       providerStatusDeltas: true,
     });
-  });
-
-  it("subscribes to environmentThemes only for the primary target unless desktop local env is disabled", () => {
-    const primaryTarget = new PrimaryConnectionTarget({
-      environmentId: PRIMARY,
-      label: "Local",
-      httpBaseUrl: "http://127.0.0.1:3773",
-      wsBaseUrl: "ws://127.0.0.1:3773",
-    });
-    const bearerTarget = new BearerConnectionTarget({
-      environmentId: A,
-      label: "Remote LAN",
-      connectionId: "bearer:remote",
-    });
-    const relayTarget = new RelayConnectionTarget({
-      environmentId: B,
-      label: "Remote Relay",
-    });
-
-    expect(shouldSubscribeEnvironmentThemes(primaryTarget)).toBe(true);
-    expect(shouldSubscribeEnvironmentThemes(bearerTarget)).toBe(false);
-    expect(shouldSubscribeEnvironmentThemes(relayTarget)).toBe(false);
-
-    vi.stubGlobal("window", {
-      desktopBridge: { getLocalEnvironmentEnabled: () => false },
-    });
-    try {
-      expect(shouldSubscribeEnvironmentThemes(primaryTarget)).toBe(true);
-      expect(shouldSubscribeEnvironmentThemes(bearerTarget)).toBe(true);
-      expect(shouldSubscribeEnvironmentThemes(relayTarget)).toBe(true);
-    } finally {
-      vi.unstubAllGlobals();
-    }
   });
 });
 

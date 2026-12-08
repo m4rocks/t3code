@@ -14,7 +14,6 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import * as RpcHttp from "../rpc/http.ts";
 import * as ClientCapabilities from "../platform/capabilities.ts";
-import * as ManagedRelay from "../relay/managedRelay.ts";
 import * as Persistence from "../platform/persistence.ts";
 import { fetchRemoteSessionState } from "../authorization/remote.ts";
 import {
@@ -42,7 +41,7 @@ const layerClientPresentation = Layer.succeed(
   ClientCapabilities.ClientPresentation,
   ClientCapabilities.ClientPresentation.of({
     metadata: {
-      label: "T3 Code Test",
+      label: "m4code Test",
       deviceType: "desktop",
       os: "Test OS",
     },
@@ -282,7 +281,7 @@ describe("connection onboarding", () => {
       const tokenParams = new URLSearchParams(tokenBody);
       expect(tokenParams.get("subject_token")).toBe("pairing-token");
       expect(tokenParams.has("scope")).toBe(false);
-      expect(tokenParams.get("client_label")).toBe("T3 Code Test");
+      expect(tokenParams.get("client_label")).toBe("m4code Test");
       expect(tokenParams.get("client_device_type")).toBe("desktop");
       expect(tokenParams.get("client_os")).toBe("Test OS");
     }),
@@ -570,39 +569,6 @@ describe("connection onboarding", () => {
         expect(session.authenticated).toBe(true);
         expect(session.scopes).toEqual(scopes);
       }).pipe(Effect.provide(layerPairingOnboarding({ grantScopes: scopes }))),
-  );
-
-  it.effect.each([
-    { name: "a host that renews, with a device key", renews: true, signer: true, dpop: true },
-    { name: "a host that renews, without a device key", renews: true, signer: false, dpop: false },
-    { name: "an older host, with a device key", renews: false, signer: true, dpop: false },
-  ])("pairs with $name as DPoP: $dpop", ({ renews, signer, dpop }) =>
-    Effect.gen(function* () {
-      const registration = yield* preparePairingRegistration({
-        host: "remote.example.test",
-        pairingCode: "pairing-token",
-      });
-      expect(registration.credential).toMatchObject(
-        dpop
-          ? { _tag: "DpopConnectionCredential", accessToken: "dpop-token" }
-          : { _tag: "BearerConnectionCredential", token: "bearer-token" },
-      );
-    }).pipe(
-      Effect.provide(
-        Layer.merge(
-          layerPairingOnboarding({ accessTokenRenewal: renews }),
-          signer
-            ? Layer.succeed(
-                ManagedRelay.ManagedRelayDpopSigner,
-                ManagedRelay.ManagedRelayDpopSigner.of({
-                  thumbprint: Effect.succeed("device-key"),
-                  createProof: (proof) => Effect.succeed(`proof:${proof.url}`),
-                }),
-              )
-            : Layer.empty,
-        ),
-      ),
-    ),
   );
 
   it.effect("refuses to add a route that reaches a different machine, keeping the code", () =>

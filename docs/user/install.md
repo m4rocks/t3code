@@ -20,7 +20,7 @@ curl -fsSL https://t3.codes/install.sh | sh
 irm https://t3.codes/install.ps1 | iex
 ```
 
-Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. To try once without installing, run `npx t3@latest` (requires Node.js; always runs the latest stable release).
+Set `M4CODE_CHANNEL=nightly` for nightly builds or `M4CODE_VERSION=<ver>` to pin a version. To try once without installing, run `npx t3@latest` (requires Node.js; always runs the latest stable release).
 
 | Task                          | Command                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------- |
@@ -102,21 +102,21 @@ Open **Settings → Providers** (web or desktop), select the environment, and en
 If a working CLI times out during T3 Code's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
 
 ```bash
-T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
+M4CODE_CODEX_PROBE_TIMEOUT_MS=60000 M4CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
 ```
 
 | Provider     | Environment variable                   |
 | ------------ | -------------------------------------- |
-| Codex        | `T3CODE_CODEX_PROBE_TIMEOUT_MS`        |
-| Claude       | `T3CODE_CLAUDE_PROBE_TIMEOUT_MS`       |
-| Grok Build   | `T3CODE_CURSOR_PROBE_TIMEOUT_MS`       |
-| Antigravity  | `T3CODE_ANTIGRAVITY_PROBE_TIMEOUT_MS`  |
-| Kiro         | `T3CODE_KIRO_PROBE_TIMEOUT_MS`         |
-| fx           | `T3CODE_FX_PROBE_TIMEOUT_MS`           |
-| Pi           | `T3CODE_PI_PROBE_TIMEOUT_MS`           |
-| Muse Code    | `T3CODE_MUSE_PROBE_TIMEOUT_MS`         |
-| OpenCode     | `T3CODE_OPENCODE_PROBE_TIMEOUT_MS`     |
-| ACP Registry | `T3CODE_ACP_REGISTRY_PROBE_TIMEOUT_MS` |
+| Codex        | `M4CODE_CODEX_PROBE_TIMEOUT_MS`        |
+| Claude       | `M4CODE_CLAUDE_PROBE_TIMEOUT_MS`       |
+| Grok Build   | `M4CODE_CURSOR_PROBE_TIMEOUT_MS`       |
+| Antigravity  | `M4CODE_ANTIGRAVITY_PROBE_TIMEOUT_MS`  |
+| Kiro         | `M4CODE_KIRO_PROBE_TIMEOUT_MS`         |
+| fx           | `M4CODE_FX_PROBE_TIMEOUT_MS`           |
+| Pi           | `M4CODE_PI_PROBE_TIMEOUT_MS`           |
+| Muse Code    | `M4CODE_MUSE_PROBE_TIMEOUT_MS`         |
+| OpenCode     | `M4CODE_OPENCODE_PROBE_TIMEOUT_MS`     |
+| ACP Registry | `M4CODE_ACP_REGISTRY_PROBE_TIMEOUT_MS` |
 
 ## Next steps
 

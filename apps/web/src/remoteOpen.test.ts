@@ -1,6 +1,5 @@
 import {
   PrimaryConnectionTarget,
-  RelayConnectionTarget,
   SshConnectionProfile,
   SshConnectionTarget,
 } from "@t3tools/client-runtime/connection";
@@ -114,20 +113,6 @@ describe("resolveRemoteOpenState", () => {
     ).toBe(
       "jetbrains://gateway/ssh/environment?h=server&launchIde=true&ideHint=IU&projectHint=%2Fwork%2Fproject&u=admin-user",
     );
-  });
-
-  it("reports unavailable when a remote environment advertises no hosts", () => {
-    for (const remoteOpenTargets of [[], undefined] as const) {
-      expect(
-        resolveRemoteOpenState({
-          target: new RelayConnectionTarget({ environmentId, label: "sol" }),
-          routes: [],
-          isDesktopRenderer: false,
-          remoteOpenTargets,
-          hostEnvironmentId: null,
-        }),
-      ).toEqual({ mode: "remote-unavailable" });
-    }
   });
 });
 

@@ -13,7 +13,6 @@ import {
   fleetStacks,
   isRouteEdge,
   layoutFleetGraph,
-  type FleetConnectMachineInput,
   type FleetEnvironmentInput,
   type FleetLayout,
   type FleetRect,
@@ -63,17 +62,10 @@ const environment = (
   ...overrides,
 });
 
-const connectMachine = (name: string): FleetConnectMachineInput => ({
-  environmentId: id(name),
-  label: name,
-  machine: "server",
-  availability: "online",
-});
 
 const build = (
   environments: ReadonlyArray<FleetEnvironmentInput>,
-  connectMachines: ReadonlyArray<FleetConnectMachineInput> = [],
-) => buildFleetGraph({ clientLabel: "This browser", environments, connectMachines, now });
+) => buildFleetGraph({ clientLabel: "This browser", environments, now });
 
 const vms = (count: number, prefix = "vm", overrides: Partial<PeerLinkSummary> = {}) =>
   Array.from({ length: count }, (_, index) => link(`${prefix}-${index + 1}`, overrides));
@@ -97,7 +89,6 @@ const largeSetup = () =>
           routes: [
             { id: "tailnet", kind: "tailnet" },
             { id: "lan", kind: "lan" },
-            { id: "relay", kind: "relay" },
           ],
         },
       ),
@@ -114,7 +105,6 @@ const largeSetup = () =>
       ]),
       environment("old", "unknown", { enabled: false, phase: "available" }),
     ],
-    [connectMachine("gpu")],
   );
 
 const overlaps = (a: FleetRect, b: FleetRect) =>
@@ -145,33 +135,6 @@ function expectNoOverlap(layout: FleetLayout, members: ReadonlyMap<string, strin
 }
 
 describe("buildFleetGraph", () => {
-  it("draws each saved route as its own edge and reads its state from what the client knows", () => {
-    const routes = [
-      { id: "tailnet", kind: "tailnet" as const },
-      { id: "lan", kind: "lan" as const },
-      { id: "relay", kind: "relay" as const },
-    ];
-    const graph = build([
-      environment("up", [], { routes, activeRouteId: "lan", refusedRouteIds: ["relay"] }),
-      environment("dialling", "unknown", { routes, phase: "connecting", activeRouteId: null }),
-      environment("gone", "unknown", { routes, phase: "error", activeRouteId: null }),
-      environment("off", "unknown", { routes, enabled: false, phase: "available" }),
-      environment("old", "unknown", { routes, phase: "unsupported" }),
-    ]);
-    expect(routeStates(graph, "up")).toEqual({
-      tailnet: "standby",
-      lan: "in-use",
-      relay: "refused",
-    });
-    expect(routeStates(graph, "dialling")).toEqual({
-      tailnet: "trying",
-      lan: "trying",
-      relay: "trying",
-    });
-    expect(routeStates(graph, "gone")).toEqual({ tailnet: "down", lan: "down", relay: "down" });
-    expect(routeStates(graph, "off")).toEqual({ tailnet: "idle", lan: "idle", relay: "idle" });
-    expect(routeStates(graph, "old")).toEqual({ tailnet: "idle", lan: "idle", relay: "idle" });
-  });
 
   it("keeps unknown, off, loading and failed link lists apart from an empty one", () => {
     const graph = build([
@@ -235,7 +198,6 @@ describe("fleetLinkOffer", () => {
       environment("ssh-only", [], { hasLinkAddress: false }),
       environment("asleep", "unknown", { phase: "offline" }),
     ],
-    [connectMachine("gpu")],
   );
   const offer = (source: string, target: string) =>
     fleetLinkOffer(graph, node(source), target === "client" ? FLEET_CLIENT_NODE_ID : node(target));

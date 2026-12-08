@@ -367,7 +367,7 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
   const connect = Effect.fnUntraced(function* (connection: PreparedConnection) {
     const serverConfigInput = serverConfigInputFor(connection.target);
     const sessionWireSubscriptionInput = normalizedSubscriptionInput(serverConfigInput);
-    const via = connection.target._tag === "RelayConnectionTarget" ? "relay" : "direct";
+    const via = "direct" as const;
     yield* Effect.annotateCurrentSpan({
       "connection.environment.id": connection.environmentId,
     });
@@ -384,7 +384,6 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
         ...(!Deferred.isDoneUnsafe(connected)
           ? translatableDetail(
               msg`${{ host: connection.label }} could not establish a WebSocket connection.`,
-              ...(via === "relay" ? [NETWORK_BLOCKING_HINT] : []),
             )
           : pingTimedOut
             ? translatableDetail(

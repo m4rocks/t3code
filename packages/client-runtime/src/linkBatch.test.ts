@@ -10,39 +10,11 @@ const machine = (name: string, overrides: Partial<LinkableMachine> = {}): Linkab
   label: name,
   machine: "server",
   connected: true,
-  connectOnly: false,
   linked: false,
   urls: [`https://${name}.example.ts.net`, `http://100.64.0.1:3773`],
   ...overrides,
 });
 const id = (name: string) => EnvironmentId.make(`environment-${name}`);
-
-describe("linkBatchCandidates", () => {
-  it("offers only machines the client can mint a code on and has an address for", () => {
-    const machines = [
-      machine("ready"),
-      machine("linked", { linked: true, connected: false }),
-      machine("offline", { connected: false }),
-      machine("connect", { connected: false, connectOnly: true }),
-      machine("viewer"),
-      machine("loopback", { urls: [] }),
-    ];
-    const writable = new Set([id("ready"), id("linked"), id("offline"), id("loopback")]);
-    expect(
-      linkBatchCandidates(machines, writable, "loaded").map(({ machine, blocked }) => [
-        machine.label,
-        blocked,
-      ]),
-    ).toEqual([
-      ["ready", null],
-      ["linked", "linked"],
-      ["offline", "not_connected"],
-      ["connect", "not_connected"],
-      ["viewer", "no_access"],
-      ["loopback", "no_address"],
-    ]);
-  });
-});
 
 describe("runLinkBatch", () => {
   it("links each machine with its own code, reports each failure, and retries only those", async () => {
